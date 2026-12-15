@@ -1,4 +1,4 @@
-
+import { AppError } from "../middlewares/errorMiddleware.js";
 import { randomUUID } from "node:crypto";
 
 import {
@@ -12,7 +12,20 @@ export class StudentRepository {
 
     async create(
         data: Omit<StudentData, "id" | "status" | "createdAt" | "updatedAt">
-    ): Promise<Student> {
+        ): Promise<Student> {
+
+        // Check if phone number already exists
+        const existingStudent = this.students.find(
+            (student) => student.getPhone() === data.phone
+        );
+
+        if (existingStudent) {
+            throw new AppError(
+            "This phone number is already registered. Please use another number.",
+            409
+            );
+        }
+
         const now = new Date();
 
         const student = new Student({
@@ -44,14 +57,37 @@ export class StudentRepository {
         ) ?? null;
     }
 
+    async findByPhone(phone: string): Promise<Student | null> {
+        return this.students.find(
+            student => student.getPhone() === phone
+        ) ?? null;
+    }
+
     async update(
         id: string,
-        data: Partial<Omit<StudentData, "id" | "status" | "createdAt" | "updatedAt">>
-    ): Promise<Student | null> {
+        data: Partial<
+            Omit<StudentData, "id" | "status" | "createdAt" | "updatedAt">
+        >
+        ): Promise<Student | null> {
+
         const student = await this.findById(id);
 
         if (!student) {
             return null;
+        }
+
+        // Check duplicate phone number during update
+        if (data.phone !== undefined) {
+            const existingStudent = await this.findByPhone(data.phone);
+
+            if (
+            existingStudent &&
+            existingStudent.getId() !== id
+            ) {
+            throw new Error(
+                "This phone number is already registered. Please use another number."
+            );
+            }
         }
 
         student.updateDetails(data);

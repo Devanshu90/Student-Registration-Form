@@ -34,6 +34,9 @@ export class Student {
         if (!data.email.trim()) {
             throw new Error("Email is required");
         }
+        if (!data.phone.trim()) {
+            throw new Error("Phone number is required");
+        }
 
         if (data.age < 1 || data.age > 100) {
             throw new Error("Invalid student age");
@@ -57,6 +60,10 @@ export class Student {
 
     getEmail(): string {
         return this.email;
+    }
+
+    getPhone(): string {
+        return this.phone;
     }
 
     getStatus(): RegistrationStatus {
@@ -83,7 +90,13 @@ export class Student {
             this.email = data.email.trim().toLowerCase();
         }
 
-        if (data.phone !== undefined) this.phone = data.phone;
+        if (data.phone !== undefined) {
+        if (!/^[6-9]\d{9}$/.test(data.phone)) {
+            throw new Error("Enter a valid 10-digit Indian mobile number");
+        }
+
+        this.phone = data.phone;
+        }
         if (data.age !== undefined) {
             if (data.age < 1 || data.age > 100) {
                 throw new Error("Invalid student age");
